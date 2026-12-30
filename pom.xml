@@ -76,6 +76,23 @@
 		</dependency>
 	</dependencies>
 
+
+<distributionManagement>
+
+    <repository>
+        <id>tweet-trend-domain-tweet-trend-domain</id>
+        <name>AWS CodeArtifact Release Repository</name>
+        <url>https://tweet-trend-domain-000087804285.d.codeartifact.us-west-2.amazonaws.com/maven/tweet-trend-domain/</url>
+    </repository>
+
+    <snapshotRepository>
+        <id>tweet-trend-domain-tweet-trend-domain</id>
+        <name>AWS CodeArtifact Snapshot Repository</name>
+        <url>https://tweet-trend-domain-000087804285.d.codeartifact.us-west-2.amazonaws.com/maven/tweet-trend-domain/</url>
+    </snapshotRepository>
+
+</distributionManagement>
+
 	
 	<build>
 		<plugins>
