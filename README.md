@@ -7,3 +7,4 @@ It also contains pom.xml which has all dependences and artfact name and versionT
 This is new line
 This is another line
 This is
+another line
