@@ -9,33 +9,102 @@ pipeline {
 
     environment {
         PATH = "/opt/apache-maven-3.9.16/bin:${env.PATH}"
+
+        AWS_REGION = 'us-west-2'
+        CODEARTIFACT_DOMAIN = 'tweet-trend-domain'
+        CODEARTIFACT_OWNER = '000087804285'
+        CODEARTIFACT_REPOSITORY = 'tweet-trend-domain'
     }
 
     stages {
 
-        // Stage 1: Build Application
+        // Stage 1: Verify AWS Identity
+        stage('AWS Authentication') {
+            steps {
+                echo '========== AWS AUTHENTICATION STARTED =========='
+
+                sh '''
+                    set -eu
+
+                    aws sts get-caller-identity
+                '''
+
+                echo '========== AWS AUTHENTICATION COMPLETED =========='
+            }
+        }
+
+        // Stage 2: Generate CodeArtifact Token
+        stage('CodeArtifact Authentication') {
+            steps {
+                echo '========== CODEARTIFACT AUTHENTICATION STARTED =========='
+
+                script {
+
+                    def token = sh(
+                        script: '''
+                            set +x
+
+                            aws codeartifact get-authorization-token \
+                                --domain "$CODEARTIFACT_DOMAIN" \
+                                --domain-owner "$CODEARTIFACT_OWNER" \
+                                --region "$AWS_REGION" \
+                                --duration-seconds 3600 \
+                                --query authorizationToken \
+                                --output text
+                        ''',
+                        returnStdout: true
+                    ).trim()
+
+                    if (!token || token == 'None') {
+                        error('Failed to generate AWS CodeArtifact token')
+                    }
+
+                    env.CODEARTIFACT_AUTH_TOKEN = token
+                    token = null
+                }
+
+                echo 'CodeArtifact authentication token generated successfully.'
+
+                echo '========== CODEARTIFACT AUTHENTICATION COMPLETED =========='
+            }
+        }
+
+        // Stage 3: Build Application
         stage('Build') {
             steps {
                 echo '========== BUILD STARTED =========='
 
-                sh 'mvn clean deploy -Dmaven.test.skip=true'
+                sh '''
+                    set +x
+
+                    mvn -B -ntp \
+                        -s ci/settings.xml \
+                        clean deploy \
+                        -Dmaven.test.skip=true
+                '''
 
                 echo '========== BUILD COMPLETED =========='
             }
         }
 
-        // Stage 2: Unit Test Report
+        // Stage 4: Unit Test Report
         stage('Test') {
             steps {
                 echo '========== UNIT TEST STARTED =========='
 
-                sh 'mvn surefire-report:report'
+                sh '''
+                    set +x
+
+                    mvn -B -ntp \
+                        -s ci/settings.xml \
+                        surefire-report:report
+                '''
 
                 echo '========== UNIT TEST COMPLETED =========='
             }
         }
 
-        // Stage 3: SonarQube Analysis
+        // Stage 5: SonarQube Analysis
         stage('SonarQube Analysis') {
 
             environment {
@@ -76,6 +145,11 @@ pipeline {
         }
 
         always {
+            // Remove the temporary token from the pipeline environment.
+            script {
+                env.CODEARTIFACT_AUTH_TOKEN = ''
+            }
+
             echo '========== PIPELINE FINISHED =========='
         }
     }

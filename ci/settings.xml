@@ -1,0 +1,37 @@
+
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+
+    <servers>
+        <server>
+            <id>tweet-trend-domain-tweet-trend-domain</id>
+            <username>aws</username>
+            <password>${env.CODEARTIFACT_AUTH_TOKEN}</password>
+        </server>
+    </servers>
+
+    <profiles>
+        <profile>
+            <id>codeartifact</id>
+
+            <repositories>
+                <repository>
+                    <id>tweet-trend-domain-tweet-trend-domain</id>
+                    <url>https://tweet-trend-domain-000087804285.d.codeartifact.us-west-2.amazonaws.com/maven/tweet-trend-domain/</url>
+                    <releases>
+                        <enabled>true</enabled>
+                    </releases>
+                    <snapshots>
+                        <enabled>true</enabled>
+                    </snapshots>
+                </repository>
+            </repositories>
+
+        </profile>
+    </profiles>
+
+    <activeProfiles>
+        <activeProfile>codeartifact</activeProfile>
+    </activeProfiles>
+
+</settings>
+
