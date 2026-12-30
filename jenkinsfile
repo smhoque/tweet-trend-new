@@ -1,18 +1,68 @@
 pipeline {
-    agent{
+    agent {
         node {
-            label "maven"
+            label 'maven'
         }
     }
+
     environment {
-        PATH = "/opt/apache-maven-3.9.16/bin:$PATH"
+        PATH = "/opt/apache-maven-3.9.2/bin:$PATH"
     }
+
     stages {
-        stage('build') {
+
+        // Stage 1: Build application
+        stage('Build') {
             steps {
-                  sh 'mvn clean deploy'
+                echo '----------- Build Started ----------'
+
+                sh 'mvn clean deploy -Dmaven.test.skip=true'
+
+                echo '----------- Build Completed ----------'
+            }
+        }
+
+        // Stage 2: Unit Test Report
+        stage('Test') {
+            steps {
+                echo '----------- Unit Test Started ----------'
+
+                sh 'mvn surefire-report:report'
+
+                echo '----------- Unit Test Completed ----------'
+            }
+        }
+
+        // Stage 3: SonarQube Analysis
+        stage('SonarQube Analysis') {
+            environment {
+                scannerHome = tool 'valaxy-sonar-scanner'
+            }
+
+            steps {
+                echo '----------- SonarQube Analysis Started ----------'
+
+                withSonarQubeEnv('valaxy-sonarqube-server') {
+                    sh "${scannerHome}/bin/sonar-scanner"
+                }
+
+                echo '----------- SonarQube Analysis Completed ----------'
             }
         }
     }
-}
 
+    // Post-build actions
+    post {
+        success {
+            echo 'Pipeline executed successfully!'
+        }
+
+        failure {
+            echo 'Pipeline execution failed!'
+        }
+
+        always {
+            echo '----------- Pipeline Finished ----------'
+        }
+    }
+}
