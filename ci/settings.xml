@@ -1,6 +1,12 @@
 
-<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0">
+<?xml version="1.0" encoding="UTF-8"?>
 
+<settings xmlns="http://maven.apache.org/SETTINGS/1.2.0"
+          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+          xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.2.0
+          https://maven.apache.org/xsd/settings-1.2.0.xsd">
+
+    <!-- AWS CodeArtifact Authentication -->
     <servers>
         <server>
             <id>tweet-trend-domain-tweet-trend-domain</id>
@@ -9,6 +15,7 @@
         </server>
     </servers>
 
+    <!-- AWS CodeArtifact Maven Repository -->
     <profiles>
         <profile>
             <id>codeartifact</id>
@@ -16,10 +23,13 @@
             <repositories>
                 <repository>
                     <id>tweet-trend-domain-tweet-trend-domain</id>
+
                     <url>https://tweet-trend-domain-000087804285.d.codeartifact.us-west-2.amazonaws.com/maven/tweet-trend-domain/</url>
+
                     <releases>
                         <enabled>true</enabled>
                     </releases>
+
                     <snapshots>
                         <enabled>true</enabled>
                     </snapshots>
@@ -29,9 +39,9 @@
         </profile>
     </profiles>
 
+    <!-- Activate CodeArtifact Profile -->
     <activeProfiles>
         <activeProfile>codeartifact</activeProfile>
     </activeProfiles>
 
 </settings>
-
