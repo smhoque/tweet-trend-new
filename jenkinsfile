@@ -1,4 +1,6 @@
+
 pipeline {
+
     agent {
         node {
             label 'maven'
@@ -6,69 +8,81 @@ pipeline {
     }
 
     environment {
-
-        PATH = "/opt/apache-maven-3.9.16/bin:$PATH"
+        PATH = "/opt/apache-maven-3.9.16/bin:${env.PATH}"
     }
 
     stages {
 
-        // Stage 1: Build application
+        // Stage 1: Build Application
         stage('Build') {
             steps {
-                echo '----------- Build Started ----------'
+                echo '========== BUILD STARTED =========='
 
                 sh 'mvn clean deploy -Dmaven.test.skip=true'
 
-                echo '----------- Build Completed ----------'
+                echo '========== BUILD COMPLETED =========='
             }
         }
 
         // Stage 2: Unit Test Report
         stage('Test') {
             steps {
-                echo '----------- Unit Test Started ----------'
+                echo '========== UNIT TEST STARTED =========='
 
                 sh 'mvn surefire-report:report'
 
-                echo '----------- Unit Test Completed ----------'
+                echo '========== UNIT TEST COMPLETED =========='
             }
         }
 
         // Stage 3: SonarQube Analysis
         stage('SonarQube Analysis') {
+
             environment {
                 scannerHome = tool 'valaxy-sonar-scanner'
             }
 
             steps {
-                echo '----------- SonarQube Analysis Started ----------'
+                echo '========== SONARQUBE ANALYSIS STARTED =========='
 
                 withSonarQubeEnv('valaxy-sonarqube-server') {
-            sh """
-                ${scannerHome}/bin/sonar-scanner \
-                -Dsonar.projectKey=twittertrend \
-                -Dsonar.sources=src/main \
-                -Dsonar.java.binaries=target/classes
-            """
-        }
 
-                echo '----------- SonarQube Analysis Completed ----------'
+                    sh """
+                        ${scannerHome}/bin/sonar-scanner \
+                        -Dsonar.projectKey=twittertrend \
+                        -Dsonar.sources=src/main \
+                        -Dsonar.java.binaries=target/classes
+                    """
+                }
+
+                echo '========== SONARQUBE ANALYSIS COMPLETED =========='
             }
         }
     }
 
-    // Post-build actions
+    // Post Build Actions
     post {
+
         success {
-            echo 'Pipeline executed successfully!'
+            echo '========== PIPELINE EXECUTED SUCCESSFULLY =========='
         }
 
         failure {
-            echo 'Pipeline execution failed!'
+            script {
+                echo '========== PIPELINE FAILED =========='
+
+                def explanation = explainError(
+                    maxLines: 200,
+                    logPattern: '(?i)(error|failed|exception)'
+                )
+
+                echo '========== AI FAILURE ANALYSIS =========='
+                echo "${explanation}"
+            }
         }
 
         always {
-            echo '----------- Pipeline Finished ----------'
+            echo '========== PIPELINE FINISHED =========='
         }
     }
 }
