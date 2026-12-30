@@ -44,8 +44,13 @@ pipeline {
                 echo '----------- SonarQube Analysis Started ----------'
 
                 withSonarQubeEnv('valaxy-sonarqube-server') {
-                    sh "${scannerHome}/bin/sonar-scanner"
-                }
+            sh """
+                ${scannerHome}/bin/sonar-scanner \
+                -Dsonar.projectKey=twittertrend \
+                -Dsonar.sources=src/main \
+                -Dsonar.java.binaries=target/classes
+            """
+        }
 
                 echo '----------- SonarQube Analysis Completed ----------'
             }
